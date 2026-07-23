@@ -89,7 +89,3 @@ os três updates) e imprime cada resultado numerado com seu propósito no termin
 ├── app.py        # aplicação de consultas (rdflib + SPARQL)
 └── README.md
 ```
-
-## Equipe
-
-_Preencher com os nomes dos integrantes (até 4 alunos, preferencialmente a mesma equipe dos MP1/MP2)._
