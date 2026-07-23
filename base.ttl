@@ -1,0 +1,405 @@
+@prefix : <http://www.example.org/copa2026#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# Mini-Projeto 3 - Base de conhecimento em RDF/RDFS/OWL
+# Domínio: Copa do Mundo FIFA 2026 (seleções, grupos, estádios,
+# cidades-sede, jogadores, posições e partidas)
+# Observação: dados de jogadores, técnicos e partidas são
+# ILUSTRATIVOS/FICTÍCIOS, criados apenas para fins didáticos.
+#################################################################
+
+<http://www.example.org/copa2026> rdf:type owl:Ontology ;
+    rdfs:label "Ontologia da Copa do Mundo FIFA 2026"@pt ;
+    rdfs:comment "Base de conhecimento sobre seleções, confederações, grupos, estádios, cidades-sede, jogadores, técnicos e partidas da Copa do Mundo de 2026."@pt .
+
+#################################################################
+# 1. CLASSES
+#################################################################
+
+### --- Pessoa e subclasses (2 níveis abaixo da raiz) ---
+:Pessoa a owl:Class ;
+    rdfs:label "Pessoa"@pt .
+
+:Jogador a owl:Class ;
+    rdfs:subClassOf :Pessoa ;
+    rdfs:label "Jogador"@pt .
+
+:Tecnico a owl:Class ;
+    rdfs:subClassOf :Pessoa ;
+    rdfs:label "Técnico"@pt .
+
+:Goleiro a owl:Class ;
+    rdfs:subClassOf :Jogador ;
+    rdfs:label "Goleiro"@pt .
+
+:Defensor a owl:Class ;
+    rdfs:subClassOf :Jogador ;
+    rdfs:label "Defensor"@pt .
+
+:MeioCampista a owl:Class ;
+    rdfs:subClassOf :Jogador ;
+    rdfs:label "Meio-campista"@pt .
+
+:Atacante a owl:Class ;
+    rdfs:subClassOf :Jogador ;
+    rdfs:label "Atacante"@pt .
+
+:Goleiro owl:disjointWith :Atacante .
+
+### --- Partida e subclasses (2 níveis abaixo da raiz) ---
+:Partida a owl:Class ;
+    rdfs:label "Partida"@pt .
+
+:PartidaFaseDeGrupos a owl:Class ;
+    rdfs:subClassOf :Partida ;
+    rdfs:label "Partida da Fase de Grupos"@pt .
+
+:PartidaMataMata a owl:Class ;
+    rdfs:subClassOf :Partida ;
+    rdfs:label "Partida Mata-mata"@pt .
+
+:Oitavas a owl:Class ;
+    rdfs:subClassOf :PartidaMataMata ;
+    rdfs:label "Oitavas de Final"@pt .
+
+:Quartas a owl:Class ;
+    rdfs:subClassOf :PartidaMataMata ;
+    rdfs:label "Quartas de Final"@pt .
+
+:Semifinal a owl:Class ;
+    rdfs:subClassOf :PartidaMataMata ;
+    rdfs:label "Semifinal"@pt .
+
+:Final a owl:Class ;
+    rdfs:subClassOf :PartidaMataMata ;
+    rdfs:label "Final"@pt .
+
+:PartidaFaseDeGrupos owl:disjointWith :PartidaMataMata .
+
+### --- Outras classes ---
+:Selecao a owl:Class ;
+    rdfs:label "Seleção"@pt .
+
+:Confederacao a owl:Class ;
+    rdfs:label "Confederação"@pt .
+
+:Grupo a owl:Class ;
+    rdfs:label "Grupo"@pt .
+
+:Estadio a owl:Class ;
+    rdfs:label "Estádio"@pt .
+
+:CidadeSede a owl:Class ;
+    rdfs:label "Cidade-sede"@pt .
+
+#################################################################
+# 2. PROPRIEDADES DE OBJETO (11)
+#################################################################
+
+:jogaPor a owl:ObjectProperty ;
+    rdfs:domain :Jogador ;
+    rdfs:range :Selecao ;
+    rdfs:label "joga por"@pt ;
+    owl:inverseOf :possuiJogador .
+
+:possuiJogador a owl:ObjectProperty ;
+    rdfs:domain :Selecao ;
+    rdfs:range :Jogador ;
+    rdfs:label "possui jogador"@pt .
+
+:treina a owl:ObjectProperty ;
+    rdfs:domain :Tecnico ;
+    rdfs:range :Selecao ;
+    rdfs:label "treina"@pt .
+
+:pertenceAConfederacao a owl:ObjectProperty ;
+    rdfs:domain :Selecao ;
+    rdfs:range :Confederacao ;
+    rdfs:label "pertence à confederação"@pt .
+
+:membroDoGrupo a owl:ObjectProperty ;
+    rdfs:domain :Selecao ;
+    rdfs:range :Grupo ;
+    rdfs:label "membro do grupo"@pt .
+
+:realizadaEm a owl:ObjectProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range :Estadio ;
+    rdfs:label "realizada em"@pt .
+
+:localizadoEm a owl:ObjectProperty ;
+    rdfs:domain :Estadio ;
+    rdfs:range :CidadeSede ;
+    rdfs:label "localizado em"@pt .
+
+:mandante a owl:ObjectProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range :Selecao ;
+    rdfs:label "mandante"@pt .
+
+:visitante a owl:ObjectProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range :Selecao ;
+    rdfs:label "visitante"@pt .
+
+:venceu a owl:ObjectProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range :Selecao ;
+    rdfs:label "venceu"@pt .
+
+:enfrenta a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain :Selecao ;
+    rdfs:range :Selecao ;
+    rdfs:label "enfrenta"@pt ;
+    rdfs:comment "Relação simétrica justificada: se a seleção A enfrenta B em uma partida, B necessariamente enfrenta A."@pt .
+
+:avancaPara a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range :Partida ;
+    rdfs:label "avança para"@pt ;
+    rdfs:comment "Relação transitiva justificada: representa a progressão no chaveamento mata-mata (se a partida A avança para B, e B avança para C, então A também avança, em cadeia, até C)."@pt .
+
+#################################################################
+# 3. PROPRIEDADES DE DADOS (10)
+#################################################################
+
+:nome a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "nome"@pt .
+
+:idade a owl:DatatypeProperty ;
+    rdfs:domain :Jogador ;
+    rdfs:range xsd:integer ;
+    rdfs:label "idade"@pt .
+
+:numeroCamisa a owl:DatatypeProperty ;
+    rdfs:domain :Jogador ;
+    rdfs:range xsd:integer ;
+    rdfs:label "número da camisa"@pt .
+
+:golsNaCopa a owl:DatatypeProperty ;
+    rdfs:domain :Jogador ;
+    rdfs:range xsd:integer ;
+    rdfs:label "gols marcados na copa"@pt .
+
+:capacidade a owl:DatatypeProperty ;
+    rdfs:domain :Estadio ;
+    rdfs:range xsd:integer ;
+    rdfs:label "capacidade do estádio"@pt .
+
+:populacao a owl:DatatypeProperty ;
+    rdfs:domain :CidadeSede ;
+    rdfs:range xsd:integer ;
+    rdfs:label "população da cidade-sede"@pt .
+
+:dataPartida a owl:DatatypeProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range xsd:date ;
+    rdfs:label "data da partida"@pt .
+
+:placarMandante a owl:DatatypeProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range xsd:integer ;
+    rdfs:label "placar do mandante"@pt .
+
+:placarVisitante a owl:DatatypeProperty ;
+    rdfs:domain :Partida ;
+    rdfs:range xsd:integer ;
+    rdfs:label "placar do visitante"@pt .
+
+:siglaFIFA a owl:DatatypeProperty , owl:FunctionalProperty , owl:InverseFunctionalProperty ;
+    rdfs:domain :Selecao ;
+    rdfs:range xsd:string ;
+    rdfs:label "sigla FIFA"@pt ;
+    rdfs:comment "Funcional e inverso-funcional: cada seleção tem exatamente uma sigla FIFA, e cada sigla identifica exatamente uma seleção."@pt .
+
+#################################################################
+# 4. INDIVÍDUOS
+#################################################################
+
+### --- Confederações ---
+:CONMEBOL a :Confederacao ; :nome "Confederação Sul-Americana de Futebol" .
+:UEFA a :Confederacao ; :nome "União das Federações Europeias de Futebol" .
+:CONCACAF a :Confederacao ; :nome "Confederação de Futebol da América do Norte, Central e Caribe" .
+:AFC a :Confederacao ; :nome "Confederação Asiática de Futebol" .
+:CAF a :Confederacao ; :nome "Confederação Africana de Futebol" .
+
+### --- Cidades-sede ---
+:CidadeDoMexico a :CidadeSede ; :nome "Cidade do México" ; :populacao 9200000 .
+:NovaJersey a :CidadeSede ; :nome "Nova Jersey" ; :populacao 282000 .
+:LosAngeles a :CidadeSede ; :nome "Los Angeles" ; :populacao 3900000 .
+:Vancouver a :CidadeSede ; :nome "Vancouver" ; :populacao 662000 .
+
+### --- Estádios ---
+:EstadioAzteca a :Estadio ;
+    :nome "Estádio Azteca" ;
+    :capacidade 87523 ;
+    :localizadoEm :CidadeDoMexico .
+
+:MetLifeStadium a :Estadio ;
+    :nome "MetLife Stadium" ;
+    :capacidade 82500 ;
+    :localizadoEm :NovaJersey .
+
+:SoFiStadium a :Estadio ;
+    :nome "SoFi Stadium" ;
+    :capacidade 70240 ;
+    :localizadoEm :LosAngeles .
+
+:BCPlace a :Estadio ;
+    :nome "BC Place" ;
+    :capacidade 54500 ;
+    :localizadoEm :Vancouver .
+
+### --- Grupos ---
+:GrupoA a :Grupo ; :nome "Grupo A" .
+:GrupoB a :Grupo ; :nome "Grupo B" .
+:GrupoC a :Grupo ; :nome "Grupo C" .
+:GrupoD a :Grupo ; :nome "Grupo D" .
+
+### --- Seleções ---
+:Brasil a :Selecao ;
+    :nome "Brasil" ; :siglaFIFA "BRA" ;
+    :pertenceAConfederacao :CONMEBOL ;
+    :membroDoGrupo :GrupoA .
+
+:Argentina a :Selecao ;
+    :nome "Argentina" ; :siglaFIFA "ARG" ;
+    :pertenceAConfederacao :CONMEBOL ;
+    :membroDoGrupo :GrupoB .
+
+:Franca a :Selecao ;
+    :nome "França" ; :siglaFIFA "FRA" ;
+    :pertenceAConfederacao :UEFA ;
+    :membroDoGrupo :GrupoA .
+
+:Alemanha a :Selecao ;
+    :nome "Alemanha" ; :siglaFIFA "GER" ;
+    :pertenceAConfederacao :UEFA ;
+    :membroDoGrupo :GrupoC .
+
+:Espanha a :Selecao ;
+    :nome "Espanha" ; :siglaFIFA "ESP" ;
+    :pertenceAConfederacao :UEFA ;
+    :membroDoGrupo :GrupoB .
+
+:Portugal a :Selecao ;
+    :nome "Portugal" ; :siglaFIFA "POR" ;
+    :pertenceAConfederacao :UEFA ;
+    :membroDoGrupo :GrupoD .
+
+:EstadosUnidos a :Selecao ;
+    :nome "Estados Unidos" ; :siglaFIFA "USA" ;
+    :pertenceAConfederacao :CONCACAF ;
+    :membroDoGrupo :GrupoC .
+
+:Mexico a :Selecao ;
+    :nome "México" ; :siglaFIFA "MEX" ;
+    :pertenceAConfederacao :CONCACAF ;
+    :membroDoGrupo :GrupoD .
+
+:Canada a :Selecao ;
+    :nome "Canadá" ; :siglaFIFA "CAN" ;
+    :pertenceAConfederacao :CONCACAF ;
+    :membroDoGrupo :GrupoA .
+
+:Japao a :Selecao ;
+    :nome "Japão" ; :siglaFIFA "JPN" ;
+    :pertenceAConfederacao :AFC ;
+    :membroDoGrupo :GrupoB .
+
+### --- Técnicos (fictícios) ---
+:TecnicoBrasil a :Tecnico ; :nome "Roberto Aguiar" ; :treina :Brasil .
+:TecnicoArgentina a :Tecnico ; :nome "Diego Ferreyra" ; :treina :Argentina .
+:TecnicoFranca a :Tecnico ; :nome "Antoine Mercier" ; :treina :Franca .
+:TecnicoAlemanha a :Tecnico ; :nome "Klaus Richter" ; :treina :Alemanha .
+:TecnicoEstadosUnidos a :Tecnico ; :nome "Michael Turner" ; :treina :EstadosUnidos .
+:TecnicoMexico a :Tecnico ; :nome "Hector Villareal" ; :treina :Mexico .
+
+### --- Jogadores (fictícios) ---
+:GoleiroBrasil a :Goleiro ; :nome "Rafael Nogueira" ; :idade 29 ; :numeroCamisa 1 ; :golsNaCopa 0 ; :jogaPor :Brasil .
+:AtacanteBrasil a :Atacante ; :nome "Thiago Bastos" ; :idade 24 ; :numeroCamisa 9 ; :golsNaCopa 4 ; :jogaPor :Brasil .
+
+:DefensorArgentina a :Defensor ; :nome "Nicolas Fontana" ; :idade 27 ; :numeroCamisa 4 ; :golsNaCopa 1 ; :jogaPor :Argentina .
+:AtacanteArgentina a :Atacante ; :nome "Mateo Salcedo" ; :idade 26 ; :numeroCamisa 10 ; :golsNaCopa 5 ; :jogaPor :Argentina .
+
+:MeioCampistaFranca a :MeioCampista ; :nome "Julien Moreau" ; :idade 25 ; :numeroCamisa 8 ; :golsNaCopa 2 ; :jogaPor :Franca .
+:AtacanteFranca a :Atacante ; :nome "Karim Bensalem" ; :idade 23 ; :numeroCamisa 7 ; :golsNaCopa 3 ; :jogaPor :Franca .
+
+:GoleiroAlemanha a :Goleiro ; :nome "Lukas Hoffmann" ; :idade 31 ; :numeroCamisa 1 ; :golsNaCopa 0 ; :jogaPor :Alemanha .
+:MeioCampistaAlemanha a :MeioCampista ; :nome "Felix Braun" ; :idade 28 ; :numeroCamisa 6 ; :golsNaCopa 1 ; :jogaPor :Alemanha .
+
+:DefensorEstadosUnidos a :Defensor ; :nome "Jackson Reed" ; :idade 24 ; :numeroCamisa 3 ; :golsNaCopa 0 ; :jogaPor :EstadosUnidos .
+:AtacanteEstadosUnidos a :Atacante ; :nome "Tyler Brooks" ; :idade 22 ; :numeroCamisa 11 ; :golsNaCopa 2 ; :jogaPor :EstadosUnidos .
+
+:MeioCampistaMexico a :MeioCampista ; :nome "Emiliano Cruz" ; :idade 26 ; :numeroCamisa 5 ; :golsNaCopa 1 ; :jogaPor :Mexico .
+:AtacanteMexico a :Atacante ; :nome "Santiago Rios" ; :idade 25 ; :numeroCamisa 9 ; :golsNaCopa 3 ; :jogaPor :Mexico .
+
+### --- Partidas ---
+:PartidaBrasilFranca a :PartidaFaseDeGrupos ;
+    :nome "Brasil x França" ;
+    :dataPartida "2026-06-12"^^xsd:date ;
+    :mandante :Brasil ; :visitante :Franca ;
+    :placarMandante 2 ; :placarVisitante 1 ;
+    :venceu :Brasil ;
+    :realizadaEm :EstadioAzteca .
+:Brasil :enfrenta :Franca .
+
+:PartidaArgentinaEspanha a :PartidaFaseDeGrupos ;
+    :nome "Argentina x Espanha" ;
+    :dataPartida "2026-06-13"^^xsd:date ;
+    :mandante :Argentina ; :visitante :Espanha ;
+    :placarMandante 1 ; :placarVisitante 1 ;
+    :realizadaEm :MetLifeStadium .
+:Argentina :enfrenta :Espanha .
+
+:PartidaEstadosUnidosMexico a :PartidaFaseDeGrupos ;
+    :nome "Estados Unidos x México" ;
+    :dataPartida "2026-06-14"^^xsd:date ;
+    :mandante :EstadosUnidos ; :visitante :Mexico ;
+    :placarMandante 0 ; :placarVisitante 2 ;
+    :venceu :Mexico ;
+    :realizadaEm :SoFiStadium .
+:EstadosUnidos :enfrenta :Mexico .
+
+:OitavasBrasilAlemanha a :Oitavas ;
+    :nome "Oitavas: Brasil x Alemanha" ;
+    :dataPartida "2026-06-30"^^xsd:date ;
+    :mandante :Brasil ; :visitante :Alemanha ;
+    :placarMandante 3 ; :placarVisitante 2 ;
+    :venceu :Brasil ;
+    :realizadaEm :BCPlace ;
+    :avancaPara :QuartasBrasilArgentina .
+:Brasil :enfrenta :Alemanha .
+
+:QuartasBrasilArgentina a :Quartas ;
+    :nome "Quartas: Brasil x Argentina" ;
+    :dataPartida "2026-07-08"^^xsd:date ;
+    :mandante :Brasil ; :visitante :Argentina ;
+    :placarMandante 1 ; :placarVisitante 0 ;
+    :venceu :Brasil ;
+    :realizadaEm :EstadioAzteca ;
+    :avancaPara :SemifinalBrasilFranca .
+:Brasil :enfrenta :Argentina .
+
+:SemifinalBrasilFranca a :Semifinal ;
+    :nome "Semifinal: Brasil x França" ;
+    :dataPartida "2026-07-14"^^xsd:date ;
+    :mandante :Brasil ; :visitante :Franca ;
+    :placarMandante 2 ; :placarVisitante 0 ;
+    :venceu :Brasil ;
+    :realizadaEm :MetLifeStadium ;
+    :avancaPara :FinalCopa2026 .
+
+:FinalCopa2026 a :Final ;
+    :nome "Final da Copa do Mundo 2026" ;
+    :dataPartida "2026-07-19"^^xsd:date ;
+    :mandante :Brasil ; :visitante :Mexico ;
+    :placarMandante 2 ; :placarVisitante 1 ;
+    :venceu :Brasil ;
+    :realizadaEm :MetLifeStadium .
+:Brasil :enfrenta :Mexico .
